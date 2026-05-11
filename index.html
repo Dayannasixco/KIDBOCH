@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asistente Voz</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+
+/* =====================================================
+   RESET & BASE NO SE LES OLVIDE 
+   ===================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  background: #0d0820;
+  font-family: 'Nunito', sans-serif;
+}
+
+
+/* =====================================================
+   FONDO ESTRELLADO PUSI PA QUE SE VEA LINDO
+   ===================================================== */
+#stars {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.star {
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+  animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+  0%   { opacity: .12; }
+  100% { opacity: .95; }
+}
+
+.planet {
+  position: absolute;
+  border-radius: 50%;
+  opacity: .13;
+}
+
+
+/* =====================================================
+   LAYOUT PRINCIPAL 
+   ===================================================== */
+#layout {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+
+/* =====================================================
+   SIDEBAR TAMPOCO SE LES OLVIDE 
+   ===================================================== */
+#sidebar {
+  width: 195px;
+  min-width: 195px;
+  background: rgba(10, 5, 35, .88);
+  border-right: 1px solid rgba(255, 255, 255, .1);
+  padding: 14px 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  backdrop-filter: blur(14px);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+#sidebar-title {
+  color: rgba(200, 180, 255, .5);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 2px 0 8px;
+  font-family: 'Nunito', sans-serif;
+}
+
+.cat-btn {
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 13px;
+  padding: 9px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  color: rgba(255, 255, 255, .8);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition: all .18s;
+  font-family: 'Nunito', sans-serif;
+  text-align: left;
+  width: 100%;
+}
+
+.cat-btn:hover {
+  background: rgba(150, 100, 255, .28);
+  border-color: rgba(180, 140, 255, .45);
+  color: #fff;
+  transform: translateX(4px);
+}
+
+.cat-btn.active {
+  background: rgba(140, 100, 255, .42);
+  border-color: rgba(200, 160, 255, .55);
+  color: #fff;
+}
+
+.cat-icon  { font-size: 20px; flex-shrink: 0; }
+.cat-label { font-size: 12px; line-height: 1.2; }
+
+
+/* =====================================================
+   BOTÓN DE PROGRESO (sidebar) PA QUE QUEDE MAS CLARO
+   ===================================================== */
+.progress-btn {
+  background: linear-gradient(135deg, rgba(255, 180, 50, .18), rgba(255, 100, 150, .18));
+  border: 1px solid rgba(255, 200, 80, .35);
+  border-radius: 13px;
+  padding: 9px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  color: rgba(255, 220, 120, .95);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition: all .18s;
+  font-family: 'Nunito', sans-serif;
+  text-align: left;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.progress-btn:hover {
+  background: linear-gradient(135deg, rgba(255, 180, 50, .32), rgba(255, 100, 150, .32));
+  transform: translateX(4px);
+}
+
+.progress-btn.active {
+  background: linear-gradient(135deg, rgba(255, 180, 50, .45), rgba(255, 100, 150, .45));
+  border-color: rgba(255, 200, 80, .6);
+}
+
+
+/* =====================================================
+   AREA PRINCIPAL
+   ===================================================== */
+#main {
+  flex: 1;
+  padding: 16px 18px 90px;
+  display: flex;
+  flex-direction: column;
+}
+
+#header {
+  text-align: center;
+  padding: 4px 0 12px;
+}
+
+#title-text {
+  color: #fff;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-shadow: 0 0 30px rgba(200, 160, 255, .9);
+  font-family: 'Fredoka One', cursive;
+}
+
+#subtitle {
+  color: rgba(200, 180, 255, .6);
+  font-size: 11px;
+  letter-spacing: 4px;
+  margin-top: 3px;
+}
+
+
+/* =====================================================
+   BOTON DE CONFIGURACIÓN (engranaje)
+   ===================================================== */
+#gear-wrap {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 200;
+}
+
+#gear-btn {
+  background: rgba(255, 255, 255, .12);
+  border: 1.5px solid rgba(255, 255, 255, .25);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  font-size: 19px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .2s;
+  backdrop-filter: blur(8px);
+}
+
+#gear-btn:hover {
+  background: rgba(255, 255, 255, .25);
+  transform: rotate(40deg);
+}
+
+#lang-panel {
+  display: none;
+  position: absolute;
+  top: 48px;
+  right: 0;
+  background: rgba(12, 6, 42, .97);
+  border: 1px solid rgba(180, 140, 255, .3);
+  border-radius: 18px;
+  padding: 8px;
+  z-index: 300;
+  min-width: 152px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, .6);
+}
+
+#lang-panel.open { display: block; }
+
+#lang-panel button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 10px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, .8);
+  transition: background .15s;
+  font-family: 'Nunito', sans-serif;
+}
+
+#lang-panel button:hover       { background: rgba(255, 255, 255, .1); color: #fff; }
+#lang-panel button.active      { background: rgba(150, 100, 255, .35); color: #d4b8ff; font-weight: 700; }
+
+
+/* =====================================================
+   GRID DE LAS TARJETAS
+   ===================================================== */
+#cat-title {
+  color: rgba(255, 220, 120, .9);
+  font-size: 12px;
+  text-align: center;
+  margin-bottom: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+#grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 10px;
+}
+
+.item-card {
+  background: rgba(255, 255, 255, .08);
+  border: 1.5px solid rgba(255, 255, 255, .13);
+  border-radius: 18px;
+  padding: 13px 5px 9px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .18s;
+  backdrop-filter: blur(8px);
+}
+
+.item-card:hover {
+  background: rgba(255, 255, 255, .2);
+  border-color: rgba(255, 210, 100, .55);
+  transform: translateY(-5px) scale(1.07);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
+}
+
+.item-card:active  { transform: scale(.96); }
+
+.item-card.practiced {
+  border-color: rgba(100, 255, 180, .45);
+  background: rgba(50, 200, 120, .12);
+}
+
+.item-card .emoji  { font-size: 32px; display: block; margin-bottom: 4px; line-height: 1; }
+.item-card .numtxt { font-size: 28px; font-weight: 900; color: #fff; display: block; margin-bottom: 4px; line-height: 1.2; text-shadow: 0 0 12px rgba(180, 140, 255, .8); }
+.item-card .label  { font-size: 10.5px; color: rgba(255, 255, 255, .92); font-weight: 700; letter-spacing: .2px; line-height: 1.3; }
+
+
+/* =====================================================
+   ESTA ES LA BURBUJA DE PRONUNCIACIÓN
+   ===================================================== */
+#bubble {
+  display: none;
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 220, 80, .97);
+  border-radius: 32px;
+  padding: 12px 28px;
+  font-size: 19px;
+  font-weight: 800;
+  color: #2d1a00;
+  box-shadow: 0 4px 28px rgba(255, 200, 0, .35);
+  z-index: 500;
+  white-space: nowrap;
+  max-width: 88%;
+  text-align: center;
+  animation: popIn .2s ease;
+}
+
+@keyframes popIn {
+  0%   { transform: translateX(-50%) scale(.7); opacity: 0; }
+  100% { transform: translateX(-50%) scale(1);  opacity: 1; }
+}
+
+
+/* =====================================================
+   ESTE ES EL PANEL DE PROGRESO
+   ===================================================== */
+#progress-panel {
+  display: none;
+  flex-direction: column;
+  gap: 18px;
+  animation: fadeIn .3s ease;
+}
+
+#progress-panel.visible { display: flex; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.prog-header { text-align: center; padding: 8px 0 4px; }
+
+.prog-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 26px;
+  color: #fff;
+  text-shadow: 0 0 24px rgba(255, 200, 80, .7);
+  letter-spacing: 2px;
+}
+
+.prog-sub {
+  color: rgba(200, 180, 255, .6);
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-top: 4px;
+}
+
+
+/* --- Stats row no me le muevan--- */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.stat-card {
+  background: rgba(255, 255, 255, .07);
+  border: 1.5px solid rgba(255, 255, 255, .13);
+  border-radius: 20px;
+  padding: 16px 10px;
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+.stat-num {
+  font-family: 'Fredoka One', cursive;
+  font-size: 32px;
+  color: #fff;
+  text-shadow: 0 0 16px rgba(180, 140, 255, .8);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 10px;
+  color: rgba(200, 180, 255, .7);
+  margin-top: 4px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+
+/* --- Estas son las Barras de idiomas --- */
+.section-title {
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255, 220, 120, .85);
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.lang-bars        { display: flex; flex-direction: column; gap: 8px; }
+.lang-bar-row     { display: flex; align-items: center; gap: 10px; }
+.lang-bar-flag    { font-size: 20px; flex-shrink: 0; width: 28px; text-align: center; }
+.lang-bar-name    { font-size: 12px; color: rgba(255, 255, 255, .85); font-weight: 700; width: 72px; flex-shrink: 0; }
+
+.lang-bar-track {
+  flex: 1;
+  height: 14px;
+  background: rgba(255, 255, 255, .08);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .1);
+}
+
+.lang-bar-fill {
+  height: 100%;
+  border-radius: 8px;
+  transition: width .6s cubic-bezier(.34, 1.56, .64, 1);
+  min-width: 4px;
+}
+
+.lang-bar-count { font-size: 11px; color: rgba(255, 255, 255, .6); font-weight: 700; width: 32px; text-align: right; flex-shrink: 0; }
+
+
+/* --- Este es el Progreso por categoría --- */
+.cat-progress-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.cat-prog-card {
+  background: rgba(255, 255, 255, .07);
+  border: 1.5px solid rgba(255, 255, 255, .1);
+  border-radius: 16px;
+  padding: 12px 10px;
+  backdrop-filter: blur(8px);
+}
+
+.cat-prog-top   { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cat-prog-icon  { font-size: 22px; }
+.cat-prog-name  { font-size: 11px; color: rgba(255, 255, 255, .85); font-weight: 700; line-height: 1.2; }
+
+.cat-prog-bar-track {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, .08);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.cat-prog-bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #7b4fff, #ff6bbd);
+  transition: width .5s ease;
+}
+
+.cat-prog-pct { font-size: 10px; color: rgba(200, 180, 255, .7); font-weight: 700; margin-top: 4px; text-align: right; }
+
+
+/* --- La Actividad Reciente --- */
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, .05);
+  border-radius: 12px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, .08);
+}
+
+.act-emoji { font-size: 18px; }
+.act-text  { flex: 1; }
+.act-word  { font-size: 13px; color: #fff; font-weight: 700; }
+.act-meta  { font-size: 10px; color: rgba(200, 180, 255, .6); margin-top: 1px; }
+.act-time  { font-size: 10px; color: rgba(255, 255, 255, .35); flex-shrink: 0; }
+
+
+/* --- Boton de reset --- */
+.reset-btn {
+  background: rgba(255, 80, 80, .15);
+  border: 1px solid rgba(255, 80, 80, .3);
+  border-radius: 12px;
+  padding: 10px 18px;
+  color: rgba(255, 150, 150, .9);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s;
+  font-family: 'Nunito', sans-serif;
+  align-self: center;
+  margin-top: 4px;
+}
+
+.reset-btn:hover { background: rgba(255, 80, 80, .28); color: #fff; }
+
+
+/* --- Estado vacioo --- */
+.empty-prog {
+  text-align: center;
+  padding: 50px 20px;
+  color: rgba(200, 180, 255, .5);
+}
+
+.empty-prog .big { font-size: 48px; margin-bottom: 10px; }
+.empty-prog p    { font-size: 13px; line-height: 1.7; }
+
+
+/* --- Las Cajas de Secciones --- */
+.prog-section {
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .09);
+  border-radius: 20px;
+  padding: 16px;
+}
+
+
+/* =====================================================
+   SCROLLBAR
+   ===================================================== */
+::-webkit-scrollbar       { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(180, 140, 255, .3); border-radius: 4px; }
+
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+<div id="layout">
+  <div id="sidebar">
+    <div id="sidebar-title">Categorías</div>
+    <div id="cat-list"></div>
+    <button class="progress-btn" id="prog-btn" onclick="showProgress()">
+      <span class="cat-icon">📊</span>
+      <span class="cat-label" id="prog-btn-label">Mi Progreso</span>
+    </button>
+  </div>
+  <div id="main">
+    <div id="header">
+      <div id="title-text">✨ KIDBOCH ✨</div>
+      <div id="subtitle">toca para escuchar</div>
+    </div>
+
+    <!-- GRID VIEW -->
+    <div id="learn-view">
+      <div id="cat-title"></div>
+      <div id="grid"></div>
+    </div>
+
+    <!-- PROGRESS VIEW -->
+    <div id="progress-panel">
+      <div class="prog-header">
+        <div class="prog-title">📊 Mi Progreso</div>
+        <div class="prog-sub" id="prog-subtitle">seguimiento de aprendizaje</div>
+      </div>
+      <div id="prog-content"></div>
+    </div>
+  </div>
+</div>
+
+<div id="gear-wrap">
+  <button id="gear-btn">⚙</button>
+  <div id="lang-panel">
+    <button onclick="setLang('es')" class="active" id="btn-es">🇪🇸 Español</button>
+    <button onclick="setLang('en')" id="btn-en">🇺🇸 English</button>
+    <button onclick="setLang('pt')" id="btn-pt">🇧🇷 Português</button>
+    <button onclick="setLang('ko')" id="btn-ko">🇰🇷 한국어</button>
+    <button onclick="setLang('it')" id="btn-it">🇮🇹 Italiano</button>
+    <button onclick="setLang('fr')" id="btn-fr">🇫🇷 Français</button>
+  </div>
+</div>
+<div id="bubble"></div>
+
+    <!-- Aqui estan llos bloques donde estan las categorias -->
+<script>
+const DATA={
+  frutas :{icon:"🍎🥦",bg:"#0d1a45",names:{es:"Frutas y verduras",en:"Fruits",pt:"Frutas",ko:"과일",it:"Frutta",fr:"Fruits"},items:[
+    {e:"🍎",es:"Manzana",en:"Apple",pt:"Maçã",ko:"사과",it:"Mela",fr:"Pomme"},
+    {e:"🍌",es:"Plátano",en:"Banana",pt:"Banana",ko:"바나나",it:"Banana",fr:"Banane"},
+    {e:"🍊",es:"Naranja",en:"Orange",pt:"Laranja",ko:"오렌지",it:"Arancia",fr:"Orange"},
+    {e:"🍇",es:"Uva",en:"Grape",pt:"Uva",ko:"포도",it:"Uva",fr:"Raisin"},
+    {e:"🍓",es:"Fresa",en:"Strawberry",pt:"Morango",ko:"딸기",it:"Fragola",fr:"Fraise"},
+    {e:"🍍",es:"Piña",en:"Pineapple",pt:"Abacaxi",ko:"파인애플",it:"Ananas",fr:"Ananas"},
+    {e:"🥭",es:"Mango",en:"Mango",pt:"Manga",ko:"망고",it:"Mango",fr:"Mangue"},
+    {e:"🍋",es:"Limón",en:"Lemon",pt:"Limão",ko:"레몬",it:"Limone",fr:"Citron"},
+    {e:"🍑",es:"Durazno",en:"Peach",pt:"Pêssego",ko:"복숭아",it:"Pesca",fr:"Pêche"},
+    {e:"🍒",es:"Cereza",en:"Cherry",pt:"Cereja",ko:"체리",it:"Ciliegia",fr:"Cerise"},
+    {e:"🫐",es:"Arándano",en:"Blueberry",pt:"Mirtilo",ko:"블루베리",it:"Mirtillo",fr:"Myrtille"},
+    {e:"🍉",es:"Sandía",en:"Watermelon",pt:"Melancia",ko:"수박",it:"Anguria",fr:"Pastèque"},
+    {e:"🍈",es:"Melón",en:"Melon",pt:"Melão",ko:"멜론",it:"Melone",fr:"Melon"},
+    {e:"🍐",es:"Pera",en:"Pear",pt:"Pera",ko:"배",it:"Pera",fr:"Poire"},
+    {e:"🥝",es:"Kiwi",en:"Kiwi",pt:"Kiwi",ko:"키위",it:"Kiwi",fr:"Kiwi"},
+    {e:"🥥",es:"Coco",en:"Coconut",pt:"Coco",ko:"코코넛",it:"Cocco",fr:"Noix de coco"},
+    {e:"🍅",es:"Tomate",en:"Tomato",pt:"Tomate",ko:"토마토",it:"Pomodoro",fr:"Tomate"},
+    {e:"🫒",es:"Aceituna",en:"Olive",pt:"Azeitona",ko:"올리브",it:"Oliva",fr:"Olive"},
+    {e:"🍆",es:"Berenjena",en:"Eggplant",pt:"Berinjela",ko:"가지",it:"Melanzana",fr:"Aubergine"},
+    {e:"🥑",es:"Aguacate",en:"Avocado",pt:"Abacate",ko:"아보카도",it:"Avocado",fr:"Avocat"},
+    {e:"🌶️",es:"Chile",en:"Chili",pt:"Pimenta",ko:"고추",it:"Peperoncino",fr:"Piment"},
+    {e:"🍄",es:"Hongo",en:"Mushroom",pt:"Cogumelo",ko:"버섯",it:"Fungo",fr:"Champignon"},
+    {e:"🫑",es:"Pimiento",en:"Bell pepper",pt:"Pimentão",ko:"피망",it:"Peperone",fr:"Poivron"},
+    {e:"🥦",es:"Brócoli",en:"Broccoli",pt:"Brócoli",ko:"브로콜리",it:"Broccolo",fr:"Brocoli"},
+    {e:"🍓",es:"Frambuesa",en:"Raspberry",pt:"Framboesa",ko:"산딸기",it:"Lampone",fr:"Framboise"},
+    {e:"🥬",es:"Lechuga",en:"Lettuce",pt:"Alface",ko:"상추",it:"Lattuga",fr:"Laitue"},
+    {e:"🌽",es:"Maíz",en:"Corn",pt:"Milho",ko:"옥수수",it:"Mais",fr:"Maïs"},
+    {e:"🥕",es:"Zanahoria",en:"Carrot",pt:"Cenoura",ko:"당근",it:"Carota",fr:"Carotte"},
+    {e:"🧅",es:"Cebolla",en:"Onion",pt:"Cebola",ko:"양파",it:"Cipolla",fr:"Oignon"},
+    {e:"🧄",es:"Ajo",en:"Garlic",pt:"Alho",ko:"마늘",it:"Aglio",fr:"Ail"},
+    {e:"🥜",es:"Cacahuate",en:"Peanut",pt:"Amendoim",ko:"땅콩",it:"Arachide",fr:"Cacahuète"},
+    {e:"🌰",es:"Castaña",en:"Chestnut",pt:"Castanha",ko:"밤",it:"Castagna",fr:"Châtaigne"},
+    {e:"🫘",es:"Frijol",en:"Bean",pt:"Feijão",ko:"콩",it:"Fagiolo",fr:"Haricot"},
+    {e:"🥒",es:"Pepino",en:"Cucumber",pt:"Pepino",ko:"오이",it:"Cetriolo",fr:"Concombre"}
+  ]},
+  animales:{icon:"🐶",bg:"#0a1f10",names:{es:"Animales",en:"Animals",pt:"Animais",ko:"동물",it:"Animali",fr:"Animaux"},items:[
+    {e:"🐶",es:"Perro",en:"Dog",pt:"Cachorro",ko:"강아지",it:"Cane",fr:"Chien"},
+    {e:"🐱",es:"Gato",en:"Cat",pt:"Gato",ko:"고양이",it:"Gatto",fr:"Chat"},
+    {e:"🐘",es:"Elefante",en:"Elephant",pt:"Elefante",ko:"코끼리",it:"Elefante",fr:"Éléphant"},
+    {e:"🦁",es:"León",en:"Lion",pt:"Leão",ko:"사자",it:"Leone",fr:"Lion"},
+    {e:"🐬",es:"Delfín",en:"Dolphin",pt:"Golfinho",ko:"돌고래",it:"Delfino",fr:"Dauphin"},
+    {e:"🦋",es:"Mariposa",en:"Butterfly",pt:"Borboleta",ko:"나비",it:"Farfalla",fr:"Papillon"},
+    {e:"🐢",es:"Tortuga",en:"Turtle",pt:"Tartaruga",ko:"거북이",it:"Tartaruga",fr:"Tortue"},
+    {e:"🦊",es:"Zorro",en:"Fox",pt:"Raposa",ko:"여우",it:"Volpe",fr:"Renard"},
+    {e:"🐧",es:"Pingüino",en:"Penguin",pt:"Pinguim",ko:"펭귄",it:"Pinguino",fr:"Pingouin"},
+    {e:"🦒",es:"Jirafa",en:"Giraffe",pt:"Girafa",ko:"기린",it:"Giraffa",fr:"Girafe"},
+    {e:"🐨",es:"Koala",en:"Koala",pt:"Coala",ko:"코알라",it:"Koala",fr:"Koala"},
+    {e:"🦄",es:"Unicornio",en:"Unicorn",pt:"Unicórnio",ko:"유니콘",it:"Unicorno",fr:"Licorne"},
+    {e:"🐼",es:"Panda",en:"Panda",pt:"Panda",ko:"판다",it:"Panda",fr:"Panda"},
+    {e:"🐸",es:"Rana",en:"Frog",pt:"Sapo",ko:"개구리",it:"Rana",fr:"Grenouille"},
+    {e:"🦓",es:"Cebra",en:"Zebra",pt:"Zebra",ko:"얼룩말",it:"Zebra",fr:"Zèbre"},
+    {e:"🦅",es:"Águila",en:"Eagle",pt:"Águia",ko:"독수리",it:"Aquila",fr:"Aigle"},
+    {e:"🐊",es:"Cocodrilo",en:"Crocodile",pt:"Crocodilo",ko:"악어",it:"Coccodrillo",fr:"Crocodile"},
+    {e:"🦈",es:"Tiburón",en:"Shark",pt:"Tubarão",ko:"상어",it:"Squalo",fr:"Requin"},
+    {e:"🐺",es:"Lobo",en:"Wolf",pt:"Lobo",ko:"늑대",it:"Lupo",fr:"Loup"},
+    {e:"🦜",es:"Loro",en:"Parrot",pt:"Papagaio",ko:"앵무새",it:"Pappagallo",fr:"Perroquet"},
+    {e:"🐙",es:"Pulpo",en:"Octopus",pt:"Polvo",ko:"문어",it:"Polpo",fr:"Pieuvre"},
+    {e:"🦦",es:"Nutria",en:"Otter",pt:"Lontra",ko:"수달",it:"Lontra",fr:"Loutre"},
+    {e:"🦩",es:"Flamenco",en:"Flamingo",pt:"Flamingo",ko:"플라밍고",it:"Fenicottero",fr:"Flamant"},
+    {e:"🐻",es:"Oso",en:"Bear",pt:"Urso",ko:"곰",it:"Orso",fr:"Ours"},
+    {e:"🦔",es:"Erizo",en:"Hedgehog",pt:"Ouriço",ko:"고슴도치",it:"Riccio",fr:"Hérisson"},
+    {e:"🦘",es:"Canguro",en:"Kangaroo",pt:"Canguru",ko:"캥거루",it:"Canguro",fr:"Kangourou"},
+    {e:"🦚",es:"Pavo real",en:"Peacock",pt:"Pavão",ko:"공작",it:"Pavone",fr:"Paon"},
+    {e:"🦉",es:"Búho",en:"Owl",pt:"Coruja",ko:"부엉이",it:"Gufo",fr:"Hibou"},
+    {e:"🐿",es:"Ardilla",en:"Squirrel",pt:"Esquilo",ko:"다람쥐",it:"Scoiattolo",fr:"Écureuil"},
+    {e:"🦛",es:"Hipopótamo",en:"Hippo",pt:"Hipopótamo",ko:"하마",it:"Ippopotamo",fr:"Hippopotame"},
+    {e:"🦏",es:"Rinoceronte",en:"Rhino",pt:"Rinoceronte",ko:"코뿔소",it:"Rinoceronte",fr:"Rhinocéros"},
+    {e:"🐆",es:"Leopardo",en:"Leopard",pt:"Leopardo",ko:"표범",it:"Leopardo",fr:"Léopard"},
+    {e:"🦙",es:"Llama",en:"Llama",pt:"Lhama",ko:"라마",it:"Lama",fr:"Lama"},
+    {e:"🐇",es:"Conejo",en:"Rabbit",pt:"Coelho",ko:"토끼",it:"Coniglio",fr:"Lapin"}
+  ]},
+  ropa:{icon:"👗",bg:"#1f0a28",names:{es:"Ropa",en:"Clothing",pt:"Roupas",ko:"옷",it:"Abbigliamento",fr:"Vêtements"},items:[
+    {e:"👗",es:"Vestido",en:"Dress",pt:"Vestido",ko:"드레스",it:"Vestito",fr:"Robe"},
+    {e:"👕",es:"Camiseta",en:"T-shirt",pt:"Camiseta",ko:"티셔츠",it:"Maglietta",fr:"T-shirt"},
+    {e:"👖",es:"Pantalón",en:"Pants",pt:"Calça",ko:"바지",it:"Pantaloni",fr:"Pantalon"},
+    {e:"🧥",es:"Abrigo",en:"Coat",pt:"Casaco",ko:"코트",it:"Cappotto",fr:"Manteau"},
+    {e:"👟",es:"Tenis",en:"Sneakers",pt:"Tênis",ko:"운동화",it:"Scarpe",fr:"Baskets"},
+    {e:"👒",es:"Sombrero",en:"Hat",pt:"Chapéu",ko:"모자",it:"Cappello",fr:"Chapeau"},
+    {e:"🧣",es:"Bufanda",en:"Scarf",pt:"Cachecol",ko:"스카프",it:"Sciarpa",fr:"Écharpe"},
+    {e:"🧤",es:"Guantes",en:"Gloves",pt:"Luvas",ko:"장갑",it:"Guanti",fr:"Gants"},
+    {e:"👙",es:"Traje baño",en:"Swimsuit",pt:"Maiô",ko:"수영복",it:"Costume",fr:"Maillot"},
+    {e:"🧦",es:"Calcetín",en:"Sock",pt:"Meia",ko:"양말",it:"Calzino",fr:"Chaussette"},
+    {e:"👠",es:"Tacón",en:"High heel",pt:"Salto alto",ko:"하이힐",it:"Tacco",fr:"Talon"},
+    {e:"👜",es:"Bolso",en:"Handbag",pt:"Bolsa",ko:"핸드백",it:"Borsa",fr:"Sac à main"},
+    {e:"🎩",es:"Chistera",en:"Top hat",pt:"Cartola",ko:"탑햇",it:"Cilindro",fr:"Haut-de-forme"},
+    {e:"👓",es:"Lentes",en:"Glasses",pt:"Óculos",ko:"안경",it:"Occhiali",fr:"Lunettes"},
+    {e:"💍",es:"Anillo",en:"Ring",pt:"Anel",ko:"반지",it:"Anello",fr:"Bague"},
+    {e:"⌚",es:"Reloj",en:"Watch",pt:"Relógio",ko:"시계",it:"Orologio",fr:"Montre"},
+    {e:"🧢",es:"Gorra",en:"Cap",pt:"Boné",ko:"모자",it:"Berretto",fr:"Casquette"},
+    {e:"👞",es:"Zapato",en:"Shoe",pt:"Sapato",ko:"구두",it:"Scarpa",fr:"Chaussure"},
+    {e:"🩴",es:"Sandalia",en:"Sandal",pt:"Sandália",ko:"샌들",it:"Sandalo",fr:"Sandale"},
+    {e:"🧳",es:"Maleta",en:"Suitcase",pt:"Mala",ko:"여행가방",it:"Valigia",fr:"Valise"},
+    {e:"👚",es:"Suéter",en:"Sweater",pt:"Suéter",ko:"스웨터",it:"Maglione",fr:"Pull"},
+    {e:"🥾",es:"Bota",en:"Boot",pt:"Bota",ko:"부츠",it:"Stivale",fr:"Botte"},
+    {e:"🩲",es:"Calzoncillo",en:"Underwear",pt:"Cueca",ko:"팬티",it:"Mutande",fr:"Slip"},
+    {e:"🧤",es:"Mitón",en:"Mitten",pt:"Luva",ko:"벙어리장갑",it:"Muffola",fr:"Moufle"},
+    {e:"🩱",es:"Body",en:"Bodysuit",pt:"Body",ko:"바디수트",it:"Body",fr:"Body"},
+    {e:"🩳",es:"Shorts",en:"Shorts",pt:"Shorts",ko:"반바지",it:"Pantaloncini",fr:"Short"},
+    {e:"👔",es:"Camisa",en:"Shirt",pt:"Camisa",ko:"셔츠",it:"Camicia",fr:"Chemise"},
+    {e:"🥻",es:"Kimono",en:"Kimono",pt:"Quimono",ko:"기모노",it:"Kimono",fr:"Kimono"},
+    {e:"🧶",es:"Lana",en:"Yarn",pt:"Lã",ko:"실",it:"Lana",fr:"Laine"},
+    {e:"👛",es:"Monedero",en:"Purse",pt:"Porta-moedas",ko:"지갑",it:"Borsellino",fr:"Porte-monnaie"},
+    {e:"🎒",es:"Mochila",en:"Backpack",pt:"Mochila",ko:"배낭",it:"Zaino",fr:"Sac à dos"},
+    {e:"👑",es:"Corona",en:"Crown",pt:"Coroa",ko:"왕관",it:"Corona",fr:"Couronne"},
+    {e:"💎",es:"Joya",en:"Gem",pt:"Joia",ko:"보석",it:"Gemma",fr:"Bijou"},
+    {e:"🧲",es:"Corbata",en:"Tie",pt:"Gravata",ko:"넥타이",it:"Cravatta",fr:"Cravate"}
+  ]},
+  numeros:{icon:"🔢",bg:"#0a1525",names:{es:"Números",en:"Numbers",pt:"Números",ko:"숫자",it:"Numeri",fr:"Nombres"},items:[
+    {n:1,es:"Uno",en:"One",pt:"Um",ko:"일",it:"Uno",fr:"Un"},
+    {n:2,es:"Dos",en:"Two",pt:"Dois",ko:"이",it:"Due",fr:"Deux"},
+    {n:3,es:"Tres",en:"Three",pt:"Três",ko:"삼",it:"Tre",fr:"Trois"},
+    {n:4,es:"Cuatro",en:"Four",pt:"Quatro",ko:"사",it:"Quattro",fr:"Quatre"},
+    {n:5,es:"Cinco",en:"Five",pt:"Cinco",ko:"오",it:"Cinque",fr:"Cinq"},
+    {n:6,es:"Seis",en:"Six",pt:"Seis",ko:"육",it:"Sei",fr:"Six"},
+    {n:7,es:"Siete",en:"Seven",pt:"Sete",ko:"칠",it:"Sette",fr:"Sept"},
+    {n:8,es:"Ocho",en:"Eight",pt:"Oito",ko:"팔",it:"Otto",fr:"Huit"},
+    {n:9,es:"Nueve",en:"Nine",pt:"Nove",ko:"구",it:"Nove",fr:"Neuf"},
+    {n:10,es:"Diez",en:"Ten",pt:"Dez",ko:"십",it:"Dieci",fr:"Dix"},
+    {n:11,es:"Once",en:"Eleven",pt:"Onze",ko:"십일",it:"Undici",fr:"Onze"},
+    {n:12,es:"Doce",en:"Twelve",pt:"Doze",ko:"십이",it:"Dodici",fr:"Douze"},
+    {n:13,es:"Trece",en:"Thirteen",pt:"Treze",ko:"십삼",it:"Tredici",fr:"Treize"},
+    {n:14,es:"Catorce",en:"Fourteen",pt:"Catorze",ko:"십사",it:"Quattordici",fr:"Quatorze"},
+    {n:15,es:"Quince",en:"Fifteen",pt:"Quinze",ko:"십오",it:"Quindici",fr:"Quinze"},
+    {n:16,es:"Dieciséis",en:"Sixteen",pt:"Dezesseis",ko:"십육",it:"Sedici",fr:"Seize"},
+    {n:17,es:"Diecisiete",en:"Seventeen",pt:"Dezessete",ko:"십칠",it:"Diciassette",fr:"Dix-sept"},
+    {n:18,es:"Dieciocho",en:"Eighteen",pt:"Dezoito",ko:"십팔",it:"Diciotto",fr:"Dix-huit"},
+    {n:19,es:"Diecinueve",en:"Nineteen",pt:"Dezenove",ko:"십구",it:"Diciannove",fr:"Dix-neuf"},
+    {n:20,es:"Veinte",en:"Twenty",pt:"Vinte",ko:"이십",it:"Venti",fr:"Vingt"},
+    {n:21,es:"Veintiuno",en:"Twenty-one",pt:"Vinte e um",ko:"이십일",it:"Ventuno",fr:"Vingt et un"},
+    {n:22,es:"Veintidós",en:"Twenty-two",pt:"Vinte e dois",ko:"이십이",it:"Ventidue",fr:"Vingt-deux"},
+    {n:23,es:"Veintitrés",en:"Twenty-three",pt:"Vinte e três",ko:"이십삼",it:"Ventitre",fr:"Vingt-trois"},
+    {n:24,es:"Veinticuatro",en:"Twenty-four",pt:"Vinte e quatro",ko:"이십사",it:"Ventiquattro",fr:"Vingt-quatre"},
+    {n:25,es:"Veinticinco",en:"Twenty-five",pt:"Vinte e cinco",ko:"이십오",it:"Venticinque",fr:"Vingt-cinq"},
+    {n:26,es:"Veintiséis",en:"Twenty-six",pt:"Vinte e seis",ko:"이십육",it:"Ventisei",fr:"Vingt-six"},
+    {n:27,es:"Veintisiete",en:"Twenty-seven",pt:"Vinte e sete",ko:"이십칠",it:"Ventisette",fr:"Vingt-sept"},
+    {n:28,es:"Veintiocho",en:"Twenty-eight",pt:"Vinte e oito",ko:"이십팔",it:"Ventotto",fr:"Vingt-huit"},
+    {n:29,es:"Veintinueve",en:"Twenty-nine",pt:"Vinte e nove",ko:"이십구",it:"Ventinove",fr:"Vingt-neuf"},
+    {n:30,es:"Treinta",en:"Thirty",pt:"Trinta",ko:"삼십",it:"Trenta",fr:"Trente"},
+    {n:31,es:"Treinta y uno",en:"Thirty-one",pt:"Trinta e um",ko:"삼십일",it:"Trentuno",fr:"Trente et un"},
+    {n:32,es:"Treinta y dos",en:"Thirty-two",pt:"Trinta e dois",ko:"삼십이",it:"Trentadue",fr:"Trente-deux"},
+    {n:33,es:"Treinta y tres",en:"Thirty-three",pt:"Trinta e três",ko:"삼십삼",it:"Trentatre",fr:"Trente-trois"},
+    {n:34,es:"Treinta y cuatro",en:"Thirty-four",pt:"Trinta e quatro",ko:"삼십사",it:"Trentaquattro",fr:"Trente-quatre"},
+    {n:35,es:"Treinta y cinco",en:"Thirty-five",pt:"Trinta e cinco",ko:"삼십오",it:"Trentacinque",fr:"Trente-cinq"},
+    {n:36,es:"Treinta y seis",en:"Thirty-six",pt:"Trinta e seis",ko:"삼십육",it:"Trentasei",fr:"Trente-six"},
+    {n:37,es:"Treinta y siete",en:"Thirty-seven",pt:"Trinta e sete",ko:"삼십칠",it:"Trentasette",fr:"Trente-sept"},
+    {n:38,es:"Treinta y ocho",en:"Thirty-eight",pt:"Trinta e oito",ko:"삼십팔",it:"Trentotto",fr:"Trente-huit"},
+    {n:39,es:"Treinta y nueve",en:"Thirty-nine",pt:"Trinta e nove",ko:"삼십구",it:"Trentanove",fr:"Trente-neuf"},
+    {n:40,es:"Cuarenta",en:"Forty",pt:"Quarenta",ko:"사십",it:"Quaranta",fr:"Quarante"},
+    {n:41,es:"Cuarenta y uno",en:"Forty-one",pt:"Quarenta e um",ko:"사십일",it:"Quarantuno",fr:"Quarante et un"},
+    {n:42,es:"Cuarenta y dos",en:"Forty-two",pt:"Quarenta e dois",ko:"사십이",it:"Quarantadue",fr:"Quarante-deux"},
+    {n:43,es:"Cuarenta y tres",en:"Forty-three",pt:"Quarenta e três",ko:"사십삼",it:"Quarantatre",fr:"Quarante-trois"},
+    {n:44,es:"Cuarenta y cuatro",en:"Forty-four",pt:"Quarenta e quatro",ko:"사십사",it:"Quarantaquattro",fr:"Quarante-quatre"},
+    {n:45,es:"Cuarenta y cinco",en:"Forty-five",pt:"Quarenta e cinco",ko:"사십오",it:"Quarantacinque",fr:"Quarante-cinq"},
+    {n:46,es:"Cuarenta y seis",en:"Forty-six",pt:"Quarenta e seis",ko:"사십육",it:"Quarantasei",fr:"Quarante-six"},
+    {n:47,es:"Cuarenta y siete",en:"Forty-seven",pt:"Quarenta e sete",ko:"사십칠",it:"Quarantasette",fr:"Quarante-sept"},
+    {n:48,es:"Cuarenta y ocho",en:"Forty-eight",pt:"Quarenta e oito",ko:"사십팔",it:"Quarantotto",fr:"Quarante-huit"},
+    {n:49,es:"Cuarenta y nueve",en:"Forty-nine",pt:"Quarenta e nove",ko:"사십구",it:"Quarantanove",fr:"Quarante-neuf"},
+    {n:50,es:"Cincuenta",en:"Fifty",pt:"Cinquenta",ko:"오십",it:"Cinquanta",fr:"Cinquante"},
+    {n:51,es:"Cincuenta y uno",en:"Fifty-one",pt:"Cinquenta e um",ko:"오십일",it:"Cinquantuno",fr:"Cinquante et un"},
+    {n:52,es:"Cincuenta y dos",en:"Fifty-two",pt:"Cinquenta e dois",ko:"오십이",it:"Cinquantadue",fr:"Cinquante-deux"},
+    {n:53,es:"Cincuenta y tres",en:"Fifty-three",pt:"Cinquenta e três",ko:"오십삼",it:"Cinquantatre",fr:"Cinquante-trois"},
+    {n:54,es:"Cincuenta y cuatro",en:"Fifty-four",pt:"Cinquenta e quatro",ko:"오십사",it:"Cinquantaquattro",fr:"Cinquante-quatre"},
+    {n:55,es:"Cincuenta y cinco",en:"Fifty-five",pt:"Cinquenta e cinco",ko:"오십오",it:"Cinquantacinque",fr:"Cinquante-cinq"},
+    {n:56,es:"Cincuenta y seis",en:"Fifty-six",pt:"Cinquenta e seis",ko:"오십육",it:"Cinquantasei",fr:"Cinquante-six"},
+    {n:57,es:"Cincuenta y siete",en:"Fifty-seven",pt:"Cinquenta e sete",ko:"오십칠",it:"Cinquantasette",fr:"Cinquante-sept"},
+    {n:58,es:"Cincuenta y ocho",en:"Fifty-eight",pt:"Cinquenta e oito",ko:"오십팔",it:"Cinquantotto",fr:"Cinquante-huit"},
+    {n:59,es:"Cincuenta y nueve",en:"Fifty-nine",pt:"Cinquenta e nove",ko:"오십구",it:"Cinquantanove",fr:"Cinquante-neuf"},
+    {n:60,es:"Sesenta",en:"Sixty",pt:"Sessenta",ko:"육십",it:"Sessanta",fr:"Soixante"},
+    {n:61,es:"Sesenta y uno",en:"Sixty-one",pt:"Sessenta e um",ko:"육십일",it:"Sessantuno",fr:"Soixante et un"},
+    {n:62,es:"Sesenta y dos",en:"Sixty-two",pt:"Sessenta e dois",ko:"육십이",it:"Sessantadue",fr:"Soixante-deux"},
+    {n:63,es:"Sesenta y tres",en:"Sixty-three",pt:"Sessenta e três",ko:"육십삼",it:"Sessantatre",fr:"Soixante-trois"},
+    {n:64,es:"Sesenta y cuatro",en:"Sixty-four",pt:"Sessenta e quatro",ko:"육십사",it:"Sessantaquattro",fr:"Soixante-quatre"},
+    {n:65,es:"Sesenta y cinco",en:"Sixty-five",pt:"Sessenta e cinco",ko:"육십오",it:"Sessantacinque",fr:"Soixante-cinq"},
+    {n:66,es:"Sesenta y seis",en:"Sixty-six",pt:"Sessenta e seis",ko:"육십육",it:"Sessantasei",fr:"Soixante-six"},
+    {n:67,es:"Sesenta y siete",en:"Sixty-seven",pt:"Sessenta e sete",ko:"육십칠",it:"Sessantasette",fr:"Soixante-sept"},
+    {n:68,es:"Sesenta y ocho",en:"Sixty-eight",pt:"Sessenta e oito",ko:"육십팔",it:"Sessantotto",fr:"Soixante-huit"},
+    {n:69,es:"Sesenta y nueve",en:"Sixty-nine",pt:"Sessenta e nove",ko:"육십구",it:"Sessantanove",fr:"Soixante-neuf"},
+    {n:70,es:"Setenta",en:"Seventy",pt:"Setenta",ko:"칠십",it:"Settanta",fr:"Soixante-dix"},
+    {n:71,es:"Setenta y uno",en:"Seventy-one",pt:"Setenta e um",ko:"칠십일",it:"Settantuno",fr:"Soixante et onze"},
+    {n:72,es:"Setenta y dos",en:"Seventy-two",pt:"Setenta e dois",ko:"칠십이",it:"Settantadue",fr:"Soixante-douze"},
+    {n:73,es:"Setenta y tres",en:"Seventy-three",pt:"Setenta e três",ko:"칠십삼",it:"Settantatre",fr:"Soixante-treize"},
+    {n:74,es:"Setenta y cuatro",en:"Seventy-four",pt:"Setenta e quatro",ko:"칠십사",it:"Settantaquattro",fr:"Soixante-quatorze"},
+    {n:75,es:"Setenta y cinco",en:"Seventy-five",pt:"Setenta e cinco",ko:"칠십오",it:"Settantacinque",fr:"Soixante-quinze"},
+    {n:76,es:"Setenta y seis",en:"Seventy-six",pt:"Setenta e seis",ko:"칠십육",it:"Settantasei",fr:"Soixante-seize"},
+    {n:77,es:"Setenta y siete",en:"Seventy-seven",pt:"Setenta e sete",ko:"칠십칠",it:"Settantasette",fr:"Soixante-dix-sept"},
+    {n:78,es:"Setenta y ocho",en:"Seventy-eight",pt:"Setenta e oito",ko:"칠십팔",it:"Settantotto",fr:"Soixante-dix-huit"},
+    {n:79,es:"Setenta y nueve",en:"Seventy-nine",pt:"Setenta e nove",ko:"칠십구",it:"Settantanove",fr:"Soixante-dix-neuf"},
+    {n:80,es:"Ochenta",en:"Eighty",pt:"Oitenta",ko:"팔십",it:"Ottanta",fr:"Quatre-vingts"},
+    {n:81,es:"Ochenta y uno",en:"Eighty-one",pt:"Oitenta e um",ko:"팔십일",it:"Ottantuno",fr:"Quatre-vingt-un"},
+    {n:82,es:"Ochenta y dos",en:"Eighty-two",pt:"Oitenta e dois",ko:"팔십이",it:"Ottantadue",fr:"Quatre-vingt-deux"},
+    {n:83,es:"Ochenta y tres",en:"Eighty-three",pt:"Oitenta e três",ko:"팔십삼",it:"Ottantatre",fr:"Quatre-vingt-trois"},
+    {n:84,es:"Ochenta y cuatro",en:"Eighty-four",pt:"Oitenta e quatro",ko:"팔십사",it:"Ottantaquattro",fr:"Quatre-vingt-quatre"},
+    {n:85,es:"Ochenta y cinco",en:"Eighty-five",pt:"Oitenta e cinco",ko:"팔십오",it:"Ottantacinque",fr:"Quatre-vingt-cinq"},
+    {n:86,es:"Ochenta y seis",en:"Eighty-six",pt:"Oitenta e seis",ko:"팔십육",it:"Ottantasei",fr:"Quatre-vingt-six"},
+    {n:87,es:"Ochenta y siete",en:"Eighty-seven",pt:"Oitenta e sete",ko:"팔십칠",it:"Ottantasette",fr:"Quatre-vingt-sept"},
+    {n:88,es:"Ochenta y ocho",en:"Eighty-eight",pt:"Oitenta e oito",ko:"팔십팔",it:"Ottantotto",fr:"Quatre-vingt-huit"},
+    {n:89,es:"Ochenta y nueve",en:"Eighty-nine",pt:"Oitenta e nove",ko:"팔십구",it:"Ottantanove",fr:"Quatre-vingt-neuf"},
+    {n:90,es:"Noventa",en:"Ninety",pt:"Noventa",ko:"구십",it:"Novanta",fr:"Quatre-vingt-dix"},
+    {n:91,es:"Noventa y uno",en:"Ninety-one",pt:"Noventa e um",ko:"구십일",it:"Novantuno",fr:"Quatre-vingt-onze"},
+    {n:92,es:"Noventa y dos",en:"Ninety-two",pt:"Noventa e dois",ko:"구십이",it:"Novantadue",fr:"Quatre-vingt-douze"},
+    {n:93,es:"Noventa y tres",en:"Ninety-three",pt:"Noventa e três",ko:"구십삼",it:"Novantatre",fr:"Quatre-vingt-treize"},
+    {n:94,es:"Noventa y cuatro",en:"Ninety-four",pt:"Noventa e quatro",ko:"구십사",it:"Novantaquattro",fr:"Quatre-vingt-quatorze"},
+    {n:95,es:"Noventa y cinco",en:"Ninety-five",pt:"Noventa e cinco",ko:"구십오",it:"Novantacinque",fr:"Quatre-vingt-quinze"},
+    {n:96,es:"Noventa y seis",en:"Ninety-six",pt:"Noventa e seis",ko:"구십육",it:"Novantasei",fr:"Quatre-vingt-seize"},
+    {n:97,es:"Noventa y siete",en:"Ninety-seven",pt:"Noventa e sete",ko:"구십칠",it:"Novantasette",fr:"Quatre-vingt-dix-sept"},
+    {n:98,es:"Noventa y ocho",en:"Ninety-eight",pt:"Noventa e oito",ko:"구십팔",it:"Novantotto",fr:"Quatre-vingt-dix-huit"},
+    {n:99,es:"Noventa y nueve",en:"Ninety-nine",pt:"Noventa e nove",ko:"구십구",it:"Novantanove",fr:"Quatre-vingt-dix-neuf"},
+    {n:100,es:"Cien",en:"One hundred",pt:"Cem",ko:"백",it:"Cento",fr:"Cent"}
+  ]},
+  colores:{icon:"🎨",bg:"#1f1205",names:{es:"Colores",en:"Colors",pt:"Cores",ko:"색상",it:"Colori",fr:"Couleurs"},items:[
+    {e:"🔴",es:"Rojo",en:"Red",pt:"Vermelho",ko:"빨간색",it:"Rosso",fr:"Rouge"},
+    {e:"🟠",es:"Naranja",en:"Orange",pt:"Laranja",ko:"주황색",it:"Arancione",fr:"Orange"},
+    {e:"🟡",es:"Amarillo",en:"Yellow",pt:"Amarelo",ko:"노란색",it:"Giallo",fr:"Jaune"},
+    {e:"🟢",es:"Verde",en:"Green",pt:"Verde",ko:"초록색",it:"Verde",fr:"Vert"},
+    {e:"🔵",es:"Azul",en:"Blue",pt:"Azul",ko:"파란색",it:"Blu",fr:"Bleu"},
+    {e:"🟣",es:"Morado",en:"Purple",pt:"Roxo",ko:"보라색",it:"Viola",fr:"Violet"},
+    {e:"🩷",es:"Rosa",en:"Pink",pt:"Rosa",ko:"분홍색",it:"Rosa",fr:"Rose"},
+    {e:"🟤",es:"Marrón",en:"Brown",pt:"Marrom",ko:"갈색",it:"Marrone",fr:"Marron"},
+    {e:"⬛",es:"Negro",en:"Black",pt:"Preto",ko:"검은색",it:"Nero",fr:"Noir"},
+    {e:"⬜",es:"Blanco",en:"White",pt:"Branco",ko:"흰색",it:"Bianco",fr:"Blanc"},
+    {e:"🩵",es:"Celeste",en:"Sky blue",pt:"Azul claro",ko:"하늘색",it:"Azzurro",fr:"Bleu ciel"},
+    {e:"🩶",es:"Gris",en:"Gray",pt:"Cinza",ko:"회색",it:"Grigio",fr:"Gris"},
+    {e:"🟥",es:"Carmesí",en:"Crimson",pt:"Carmesim",ko:"진빨강",it:"Cremisi",fr:"Cramoisi"},
+    {e:"🟦",es:"Índigo",en:"Indigo",pt:"Índigo",ko:"남색",it:"Indaco",fr:"Indigo"},
+    {e:"🌿",es:"Verde oliva",en:"Olive green",pt:"Verde oliva",ko:"올리브색",it:"Verde oliva",fr:"Vert olive"},
+    {e:"🧡",es:"Durazno",en:"Peach",pt:"Pêssego",ko:"살구색",it:"Pesca",fr:"Pêche"},
+    {e:"💛",es:"Dorado",en:"Gold",pt:"Dourado",ko:"금색",it:"Oro",fr:"Or"},
+    {e:"💜",es:"Lavanda",en:"Lavender",pt:"Lavanda",ko:"라벤더",it:"Lavanda",fr:"Lavande"},
+    {e:"🤍",es:"Crema",en:"Cream",pt:"Creme",ko:"크림색",it:"Crema",fr:"Crème"},
+    {e:"🖤",es:"Carbón",en:"Charcoal",pt:"Carvão",ko:"숯색",it:"Carbone",fr:"Charbon"},
+    {e:"🌸",es:"Fucsia",en:"Fuchsia",pt:"Fúcsia",ko:"자홍색",it:"Fucsia",fr:"Fuchsia"},
+    {e:"🌊",es:"Turquesa",en:"Turquoise",pt:"Turquesa",ko:"청록색",it:"Turchese",fr:"Turquoise"},
+    {e:"🌙",es:"Plateado",en:"Silver",pt:"Prateado",ko:"은색",it:"Argento",fr:"Argent"},
+    {e:"🍃",es:"Esmeralda",en:"Emerald",pt:"Esmeralda",ko:"에메랄드",it:"Smeraldo",fr:"Émeraude"},
+    {e:"🌺",es:"Coral",en:"Coral",pt:"Coral",ko:"산호색",it:"Corallo",fr:"Corail"},
+    {e:"🫧",es:"Cian",en:"Cyan",pt:"Ciano",ko:"청색",it:"Ciano",fr:"Cyan"},
+    {e:"🍷",es:"Vino",en:"Wine",pt:"Vinho",ko:"와인색",it:"Bordeaux",fr:"Bordeaux"},
+    {e:"🌾",es:"Arena",en:"Sand",pt:"Areia",ko:"모래색",it:"Sabbia",fr:"Sable"},
+    {e:"🫐",es:"Azul marino",en:"Navy",pt:"Azul marinho",ko:"네이비",it:"Blu marino",fr:"Marine"},
+    {e:"🌵",es:"Verde menta",en:"Mint green",pt:"Verde menta",ko:"민트색",it:"Verde menta",fr:"Vert menthe"}
+  ]},
+  paises:{icon:"🌍",bg:"#001a1f",names:{es:"Países",en:"Countries",pt:"Países",ko:"나라",it:"Paesi",fr:"Pays"},items:[
+    {e:"🇲🇽",es:"México",en:"Mexico",pt:"México",ko:"멕시코",it:"Messico",fr:"Mexique"},
+    {e:"🇧🇷",es:"Brasil",en:"Brazil",pt:"Brasil",ko:"브라질",it:"Brasile",fr:"Brésil"},
+    {e:"🇺🇸",es:"EE.UU.",en:"USA",pt:"EUA",ko:"미국",it:"Stati Uniti",fr:"États-Unis"},
+    {e:"🇯🇵",es:"Japón",en:"Japan",pt:"Japão",ko:"일본",it:"Giappone",fr:"Japon"},
+    {e:"🇫🇷",es:"Francia",en:"France",pt:"França",ko:"프랑스",it:"Francia",fr:"France"},
+    {e:"🇩🇪",es:"Alemania",en:"Germany",pt:"Alemanha",ko:"독일",it:"Germania",fr:"Allemagne"},
+    {e:"🇮🇹",es:"Italia",en:"Italy",pt:"Itália",ko:"이탈리아",it:"Italia",fr:"Italie"},
+    {e:"🇨🇴",es:"Colombia",en:"Colombia",pt:"Colômbia",ko:"콜롬비아",it:"Colombia",fr:"Colombie"},
+    {e:"🇦🇷",es:"Argentina",en:"Argentina",pt:"Argentina",ko:"아르헨티나",it:"Argentina",fr:"Argentine"},
+    {e:"🇰🇷",es:"Corea",en:"Korea",pt:"Coreia",ko:"한국",it:"Corea",fr:"Corée"},
+    {e:"🇨🇳",es:"China",en:"China",pt:"China",ko:"중국",it:"Cina",fr:"Chine"},
+    {e:"🇪🇸",es:"España",en:"Spain",pt:"Espanha",ko:"스페인",it:"Spagna",fr:"Espagne"},
+    {e:"🇷🇺",es:"Rusia",en:"Russia",pt:"Rússia",ko:"러시아",it:"Russia",fr:"Russie"},
+    {e:"🇮🇳",es:"India",en:"India",pt:"Índia",ko:"인도",it:"India",fr:"Inde"},
+    {e:"🇨🇦",es:"Canadá",en:"Canada",pt:"Canadá",ko:"캐나다",it:"Canada",fr:"Canada"},
+    {e:"🇦🇺",es:"Australia",en:"Australia",pt:"Austrália",ko:"호주",it:"Australia",fr:"Australie"},
+    {e:"🇳🇱",es:"Holanda",en:"Netherlands",pt:"Holanda",ko:"네덜란드",it:"Olanda",fr:"Pays-Bas"},
+    {e:"🇵🇹",es:"Portugal",en:"Portugal",pt:"Portugal",ko:"포르투갈",it:"Portogallo",fr:"Portugal"},
+    {e:"🇸🇻",es:"El Salvador",en:"El Salvador",pt:"El Salvador",ko:"엘살바도르",it:"El Salvador",fr:"El Salvador"},
+    {e:"🇨🇱",es:"Chile",en:"Chile",pt:"Chile",ko:"칠레",it:"Cile",fr:"Chili"},
+    {e:"🇵🇪",es:"Perú",en:"Peru",pt:"Peru",ko:"페루",it:"Perù",fr:"Pérou"},
+    {e:"🇬🇧",es:"Reino Unido",en:"UK",pt:"Reino Unido",ko:"영국",it:"UK",fr:"Royaume-Uni"},
+    {e:"🇹🇷",es:"Turquía",en:"Turkey",pt:"Turquia",ko:"터키",it:"Turchia",fr:"Turquie"},
+    {e:"🇿🇦",es:"Sudáfrica",en:"South Africa",pt:"África do Sul",ko:"남아프리카",it:"Sudafrica",fr:"Afrique du Sud"},
+    {e:"🇸🇦",es:"Arabia Saudita",en:"Saudi Arabia",pt:"Arábia Saudita",ko:"사우디아라비아",it:"Arabia Saudita",fr:"Arabie Saoudite"},
+    {e:"🇳🇴",es:"Noruega",en:"Norway",pt:"Noruega",ko:"노르웨이",it:"Norvegia",fr:"Norvège"},
+    {e:"🇸🇪",es:"Suecia",en:"Sweden",pt:"Suécia",ko:"스웨덴",it:"Svezia",fr:"Suède"},
+    {e:"🇨🇭",es:"Suiza",en:"Switzerland",pt:"Suíça",ko:"스위스",it:"Svizzera",fr:"Suisse"},
+    {e:"🇬🇷",es:"Grecia",en:"Greece",pt:"Grécia",ko:"그리스",it:"Grecia",fr:"Grèce"},
+    {e:"🇵🇱",es:"Polonia",en:"Poland",pt:"Polônia",ko:"폴란드",it:"Polonia",fr:"Pologne"},
+    {e:"🇪🇬",es:"Egipto",en:"Egypt",pt:"Egito",ko:"이집트",it:"Egitto",fr:"Égypte"},
+    {e:"🇹🇭",es:"Tailandia",en:"Thailand",pt:"Tailândia",ko:"태국",it:"Tailandia",fr:"Thaïlande"},
+    {e:"🇻🇳",es:"Vietnam",en:"Vietnam",pt:"Vietnã",ko:"베트남",it:"Vietnam",fr:"Vietnam"},
+    {e:"🇵🇭",es:"Filipinas",en:"Philippines",pt:"Filipinas",ko:"필리핀",it:"Filippine",fr:"Philippines"}
+  ]},
+  comida:{icon:"🍕",bg:"#1f1000",names:{es:"Comida",en:"Food",pt:"Comida",ko:"음식",it:"Cibo",fr:"Nourriture"},items:[
+    {e:"🍕",es:"Pizza",en:"Pizza",pt:"Pizza",ko:"피자",it:"Pizza",fr:"Pizza"},
+    {e:"🍔",es:"Hamburguesa",en:"Burger",pt:"Hambúrguer",ko:"햄버거",it:"Hamburger",fr:"Burger"},
+    {e:"🍜",es:"Fideos",en:"Noodles",pt:"Macarrão",ko:"국수",it:"Tagliatelle",fr:"Nouilles"},
+    {e:"🍣",es:"Sushi",en:"Sushi",pt:"Sushi",ko:"스시",it:"Sushi",fr:"Sushi"},
+    {e:"🥗",es:"Ensalada",en:"Salad",pt:"Salada",ko:"샐러드",it:"Insalata",fr:"Salade"},
+    {e:"🍰",es:"Pastel",en:"Cake",pt:"Bolo",ko:"케이크",it:"Torta",fr:"Gâteau"},
+    {e:"🥪",es:"Sándwich",en:"Sandwich",pt:"Sanduíche",ko:"샌드위치",it:"Panino",fr:"Sandwich"},
+    {e:"🍦",es:"Helado",en:"Ice cream",pt:"Sorvete",ko:"아이스크림",it:"Gelato",fr:"Glace"},
+    {e:"🍩",es:"Dona",en:"Donut",pt:"Rosquinha",ko:"도넛",it:"Ciambella",fr:"Beignet"},
+    {e:"🌮",es:"Taco",en:"Taco",pt:"Taco",ko:"타코",it:"Taco",fr:"Taco"},
+    {e:"🍱",es:"Bento",en:"Bento",pt:"Bento",ko:"도시락",it:"Bento",fr:"Bento"},
+    {e:"🍛",es:"Curry",en:"Curry",pt:"Curry",ko:"카레",it:"Curry",fr:"Curry"},
+    {e:"🥘",es:"Guiso",en:"Stew",pt:"Ensopado",ko:"스튜",it:"Stufato",fr:"Ragoût"},
+    {e:"🍤",es:"Camarón",en:"Shrimp",pt:"Camarão",ko:"새우",it:"Gambero",fr:"Crevette"},
+    {e:"🌯",es:"Burrito",en:"Burrito",pt:"Burrito",ko:"부리토",it:"Burrito",fr:"Burrito"},
+    {e:"🥞",es:"Panqueques",en:"Pancakes",pt:"Panquecas",ko:"팬케이크",it:"Pancakes",fr:"Crêpes"},
+    {e:"🧇",es:"Waffle",en:"Waffle",pt:"Waffle",ko:"와플",it:"Waffle",fr:"Gaufre"},
+    {e:"🍝",es:"Ramen",en:"Ramen",pt:"Ramen",ko:"라면",it:"Ramen",fr:"Ramen"},
+    {e:"🥙",es:"Falafel",en:"Falafel",pt:"Falafel",ko:"팔라펠",it:"Falafel",fr:"Falafel"},
+    {e:"🍗",es:"Pollo",en:"Chicken",pt:"Frango",ko:"닭고기",it:"Pollo",fr:"Poulet"},
+    {e:"🥩",es:"Carne",en:"Meat",pt:"Carne",ko:"고기",it:"Carne",fr:"Viande"},
+    {e:"🥚",es:"Huevo",en:"Egg",pt:"Ovo",ko:"달걀",it:"Uovo",fr:"Œuf"},
+    {e:"🧀",es:"Queso",en:"Cheese",pt:"Queijo",ko:"치즈",it:"Formaggio",fr:"Fromage"},
+    {e:"🍞",es:"Pan",en:"Bread",pt:"Pão",ko:"빵",it:"Pane",fr:"Pain"},
+    {e:"🫕",es:"Fondue",en:"Fondue",pt:"Fondue",ko:"퐁듀",it:"Fonduta",fr:"Fondue"},
+    {e:"🥟",es:"Dumpling",en:"Dumpling",pt:"Bolinho",ko:"만두",it:"Raviolo",fr:"Ravioli"},
+    {e:"🍿",es:"Palomitas",en:"Popcorn",pt:"Pipoca",ko:"팝콘",it:"Popcorn",fr:"Pop-corn"},
+    {e:"🧆",es:"Croqueta",en:"Croquette",pt:"Croquete",ko:"크로켓",it:"Crocchetta",fr:"Croquette"},
+    {e:"🥫",es:"Conserva",en:"Canned food",pt:"Conserva",ko:"통조림",it:"Conserva",fr:"Conserve"},
+    {e:"🫙",es:"Mermelada",en:"Jam",pt:"Geléia",ko:"잼",it:"Marmellata",fr:"Confiture"},
+    {e:"🍯",es:"Miel",en:"Honey",pt:"Mel",ko:"꿀",it:"Miele",fr:"Miel"},
+    {e:"🧈",es:"Mantequilla",en:"Butter",pt:"Manteiga",ko:"버터",it:"Burro",fr:"Beurre"},
+    {e:"🥣",es:"Cereal",en:"Cereal",pt:"Cereal",ko:"시리얼",it:"Cereale",fr:"Céréale"},
+    {e:"🍲",es:"Sopa",en:"Soup",pt:"Sopa",ko:"수프",it:"Zuppa",fr:"Soupe"}
+  ]},
+  cuerpo:{icon:"🖐",bg:"#1a0525",names:{es:"Cuerpo",en:"Body",pt:"Corpo",ko:"신체",it:"Corpo",fr:"Corps"},items:[
+    {e:"👁️",es:"Ojo",en:"Eye",pt:"Olho",ko:"눈",it:"Occhio",fr:"Œil"},
+    {e:"👂",es:"Oreja",en:"Ear",pt:"Orelha",ko:"귀",it:"Orecchio",fr:"Oreille"},
+    {e:"👃",es:"Nariz",en:"Nose",pt:"Nariz",ko:"코",it:"Naso",fr:"Nez"},
+    {e:"👄",es:"Boca",en:"Mouth",pt:"Boca",ko:"입",it:"Bocca",fr:"Bouche"},
+    {e:"🖐",es:"Mano",en:"Hand",pt:"Mão",ko:"손",it:"Mano",fr:"Main"},
+    {e:"🦷",es:"Diente",en:"Tooth",pt:"Dente",ko:"이",it:"Dente",fr:"Dent"},
+    {e:"🦵",es:"Pierna",en:"Leg",pt:"Perna",ko:"다리",it:"Gamba",fr:"Jambe"},
+    {e:"🦶",es:"Pie",en:"Foot",pt:"Pé",ko:"발",it:"Piede",fr:"Pied"},
+    {e:"💪",es:"Brazo",en:"Arm",pt:"Braço",ko:"팔",it:"Braccio",fr:"Bras"},
+    {e:"🫀",es:"Corazón",en:"Heart",pt:"Coração",ko:"심장",it:"Cuore",fr:"Cœur"},
+    {e:"🧠",es:"Cerebro",en:"Brain",pt:"Cérebro",ko:"뇌",it:"Cervello",fr:"Cerveau"},
+    {e:"🦴",es:"Hueso",en:"Bone",pt:"Osso",ko:"뼈",it:"Osso",fr:"Os"},
+    {e:"🫁",es:"Pulmón",en:"Lung",pt:"Pulmão",ko:"폐",it:"Polmone",fr:"Poumon"},
+    {e:"👅",es:"Lengua",en:"Tongue",pt:"Língua",ko:"혀",it:"Lingua",fr:"Langue"},
+    {e:"🤚",es:"Palma",en:"Palm",pt:"Palma",ko:"손바닥",it:"Palmo",fr:"Paume"},
+    {e:"👆",es:"Dedo",en:"Finger",pt:"Dedo",ko:"손가락",it:"Dito",fr:"Doigt"},
+    {e:"👀",es:"Ojos",en:"Eyes",pt:"Olhos",ko:"눈들",it:"Occhi",fr:"Yeux"},
+    {e:"🫶",es:"Pecho",en:"Chest",pt:"Peito",ko:"가슴",it:"Petto",fr:"Poitrine"},
+    {e:"🙆",es:"Cabeza",en:"Head",pt:"Cabeça",ko:"머리",it:"Testa",fr:"Tête"},
+    {e:"🦿",es:"Rodilla",en:"Knee",pt:"Joelho",ko:"무릎",it:"Ginocchio",fr:"Genou"},
+    {e:"💅",es:"Uña",en:"Nail",pt:"Unha",ko:"손톱",it:"Unghia",fr:"Ongle"},
+    {e:"🦾",es:"Hombro",en:"Shoulder",pt:"Ombro",ko:"어깨",it:"Spalla",fr:"Épaule"},
+    {e:"🫃",es:"Vientre",en:"Belly",pt:"Barriga",ko:"배",it:"Pancia",fr:"Ventre"},
+    {e:"👂",es:"Tímpano",en:"Eardrum",pt:"Tímpano",ko:"고막",it:"Timpano",fr:"Tympan"},
+    {e:"🦶",es:"Talón",en:"Heel",pt:"Calcanhar",ko:"발꿈치",it:"Tallone",fr:"Talon"},
+    {e:"🤜",es:"Puño",en:"Fist",pt:"Punho",ko:"주먹",it:"Pugno",fr:"Poing"},
+  ]}
+};
+
+let progress = loadProgress();
+
+function loadProgress(){
+  try{
+    const s = localStorage.getItem('voz_progress');
+    if(s){
+      const p = JSON.parse(s);
+      Object.keys(p.catPracticed||{}).forEach(cat=>{
+        Object.keys(p.catPracticed[cat]||{}).forEach(l=>{
+          p.catPracticed[cat][l] = new Set(p.catPracticed[cat][l]);
+        });
+      });
+      return p;
+    }
+  }catch(e){}
+  return {langCounts:{es:0,en:0,pt:0,ko:0,it:0,fr:0}, catPracticed:{}, recent:[], totalTaps:0};
+}
+
+function saveProgress(){
+  try{
+    const p = JSON.parse(JSON.stringify(progress));
+    Object.keys(p.catPracticed||{}).forEach(cat=>{
+      Object.keys(p.catPracticed[cat]||{}).forEach(l=>{
+        p.catPracticed[cat][l] = [...(progress.catPracticed[cat][l]||[])];
+      });
+    });
+    localStorage.setItem('voz_progress', JSON.stringify(p));
+  }catch(e){}
+}
+
+function recordPractice(word, emoji, cat){
+  progress.totalTaps = (progress.totalTaps||0)+1;
+  progress.langCounts[lang] = (progress.langCounts[lang]||0)+1;
+  if(!progress.catPracticed[cat]) progress.catPracticed[cat]={};
+  if(!progress.catPracticed[cat][lang]) progress.catPracticed[cat][lang]=new Set();
+  progress.catPracticed[cat][lang].add(word);
+  progress.recent = progress.recent||[];
+  progress.recent.unshift({emoji, word, lang, cat, time: Date.now()});
+  if(progress.recent.length>20) progress.recent.pop();
+  saveProgress();
+  updateCardPracticed();
+}
+
+function updateCardPracticed(){
+  const cards = document.querySelectorAll('.item-card');
+  const cat = currentCat;
+  cards.forEach((card,i)=>{
+    const item = DATA[cat].items[i];
+    if(!item) return;
+    const word = item[lang];
+    const practiced = progress.catPracticed[cat]?.[lang]?.has(word);
+    card.classList.toggle('practiced', !!practiced);
+  });
+}
+
+const sbTitles={es:"Categorías",en:"Categories",pt:"Categorias",ko:"카테고리",it:"Categorie",fr:"Catégories"};
+const progLabels={es:"Mi Progreso",en:"My Progress",pt:"Meu Progresso",ko:"내 진행",it:"I miei progressi",fr:"Ma progression"};
+const langNames={es:{flag:"🇪🇸",name:"Español"},en:{flag:"🇺🇸",name:"English"},pt:{flag:"🇧🇷",name:"Português"},ko:{flag:"🇰🇷",name:"한국어"},it:{flag:"🇮🇹",name:"Italiano"},fr:{flag:"🇫🇷",name:"Français"}};
+const langBarColors={es:"#7b4fff",en:"#4fc3f7",pt:"#69f0ae",ko:"#ff6bbd",it:"#ffca28",fr:"#ff7043"};
+
+let lang='es', currentCat='frutas', showingProgress=false;
+
+function makeStars(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<80;i++){
+    const s=document.createElement('div');s.className='star';
+    const sz=Math.random()*2.8+.7;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${(Math.random()*2.5+1.2).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(1)}s`;
+    c.appendChild(s);
+  }
+  const cols=['#7b4fff','#ff6bbd','#4fc3f7','#ffca28','#69f0ae'];
+  for(let i=0;i<6;i++){
+    const p=document.createElement('div');p.className='planet';
+    const sz=Math.random()*110+40;
+    p.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*90}%;left:${Math.random()*90}%;background:${cols[i%5]};filter:blur(${sz*.48}px)`;
+    c.appendChild(p);
+  }
+}
+makeStars();
+
+function renderSidebar(){
+  const list=document.getElementById('cat-list');
+  list.innerHTML='';
+  document.getElementById('sidebar-title').textContent=sbTitles[lang];
+  document.getElementById('prog-btn-label').textContent=progLabels[lang];
+  Object.keys(DATA).forEach(key=>{
+    const d=DATA[key];
+    const b=document.createElement('button');
+    b.className='cat-btn'+((!showingProgress && key===currentCat)?' active':'');
+    b.id='sb-'+key;
+    b.innerHTML=`<span class="cat-icon">${d.icon}</span><span class="cat-label">${d.names[lang]}</span>`;
+    b.onclick=()=>{showingProgress=false;renderGrid(key);};
+    list.appendChild(b);
+  });
+  document.getElementById('prog-btn').classList.toggle('active', showingProgress);
+}
+
+function renderGrid(cat){
+  currentCat=cat;
+  showingProgress=false;
+  document.body.style.background=DATA[cat].bg||'#0d0820';
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('prog-btn').classList.remove('active');
+  const ab=document.getElementById('sb-'+cat);if(ab)ab.classList.add('active');
+  document.getElementById('learn-view').style.display='';
+  document.getElementById('progress-panel').classList.remove('visible');
+  const items=DATA[cat].items;
+  const g=document.getElementById('grid');g.innerHTML='';
+  document.getElementById('cat-title').textContent=DATA[cat].names[lang];
+  items.forEach((item,idx)=>{
+    const d=document.createElement('div');d.className='item-card';
+    const word=item[lang];
+    const practiced = progress.catPracticed[cat]?.[lang]?.has(word);
+    if(practiced) d.classList.add('practiced');
+    let top;
+    if(item.n!==undefined){
+      top=`<span class="numtxt">${item.n}</span>`;
+    } else {
+      top=`<span class="emoji">${item.e}</span>`;
+    }
+    d.innerHTML=`${top}<span class="label">${word}</span>`;
+    d.onclick=()=>speak(word, item.e||String(item.n), cat);
+    g.appendChild(d);
+  });
+}
+
+function showProgress(){
+  showingProgress=true;
+  document.body.style.background='#0d0820';
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('prog-btn').classList.add('active');
+  document.getElementById('learn-view').style.display='none';
+  document.getElementById('progress-panel').classList.add('visible');
+  renderProgressPanel();
+}
+
+function renderProgressPanel(){
+  const content = document.getElementById('prog-content');
+  const total = progress.totalTaps||0;
+
+  if(total===0){
+    content.innerHTML=`<div class="empty-prog"><div class="big">🌟</div><p>¡Aún no has practicado nada!<br>Toca las tarjetas para empezar<br>tu aventura de aprendizaje.</p></div>`;
+    return;
+  }
+
+  let uniqueWords = new Set();
+  Object.values(progress.catPracticed||{}).forEach(catObj=>{
+    Object.values(catObj||{}).forEach(set=>{ set.forEach(w=>uniqueWords.add(w)); });
+  });
+
+  let totalItems = 0;
+  Object.values(DATA).forEach(d=>totalItems+=d.items.length);
+
+  const langEntries = Object.entries(progress.langCounts||{}).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  const maxCount = langEntries[0]?.[1]||1;
+
+  let html='';
+
+  html+=`<div class="stats-row">
+    <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">${lang==='es'?'Toques':lang==='en'?'Taps':lang==='pt'?'Toques':lang==='ko'?'탭':lang==='it'?'Tocchi':'Appuis'}</div></div>
+    <div class="stat-card"><div class="stat-num">${uniqueWords.size}</div><div class="stat-label">${lang==='es'?'Palabras':lang==='en'?'Words':lang==='pt'?'Palavras':lang==='ko'?'단어':lang==='it'?'Parole':'Mots'}</div></div>
+    <div class="stat-card"><div class="stat-num">${langEntries.length}</div><div class="stat-label">${lang==='es'?'Idiomas':lang==='en'?'Languages':lang==='pt'?'Idiomas':lang==='ko'?'언어':lang==='it'?'Lingue':'Langues'}</div></div>
+  </div>`;
+
+  if(langEntries.length>0){
+    const secTitle={es:"Idiomas más practicados",en:"Most practiced languages",pt:"Idiomas mais praticados",ko:"가장 많이 연습한 언어",it:"Lingue più praticate",fr:"Langues les plus pratiquées"};
+    html+=`<div class="prog-section"><div class="section-title">${secTitle[lang]||secTitle.es}</div><div class="lang-bars">`;
+    langEntries.forEach(([l,count])=>{
+      const pct = Math.round((count/maxCount)*100);
+      const info = langNames[l];
+      html+=`<div class="lang-bar-row">
+        <span class="lang-bar-flag">${info.flag}</span>
+        <span class="lang-bar-name">${info.name}</span>
+        <div class="lang-bar-track"><div class="lang-bar-fill" style="width:${pct}%;background:${langBarColors[l]}"></div></div>
+        <span class="lang-bar-count">${count}</span>
+      </div>`;
+    });
+    html+=`</div></div>`;
+  }
+
+  const catSecTitle={es:"Progreso por categoría",en:"Progress by category",pt:"Progresso por categoria",ko:"카테고리별 진행",it:"Progresso per categoria",fr:"Progrès par catégorie"};
+  html+=`<div class="prog-section"><div class="section-title">${catSecTitle[lang]||catSecTitle.es}</div><div class="cat-progress-grid">`;
+  Object.keys(DATA).forEach(cat=>{
+    const d = DATA[cat];
+    const total_items = d.items.length;
+    let practicedSet = new Set();
+    Object.values(progress.catPracticed[cat]||{}).forEach(s=>s.forEach(w=>practicedSet.add(w)));
+    const pct = Math.min(100, Math.round((practicedSet.size/total_items)*100));
+    html+=`<div class="cat-prog-card">
+      <div class="cat-prog-top"><span class="cat-prog-icon">${d.icon}</span><span class="cat-prog-name">${d.names[lang]}</span></div>
+      <div class="cat-prog-bar-track"><div class="cat-prog-bar-fill" style="width:${pct}%"></div></div>
+      <div class="cat-prog-pct">${practicedSet.size}/${total_items} · ${pct}%</div>
+    </div>`;
+  });
+  html+=`</div></div>`;
+
+  if((progress.recent||[]).length>0){
+    const recentTitle={es:"Actividad reciente",en:"Recent activity",pt:"Atividade recente",ko:"최근 활동",it:"Attività recente",fr:"Activité récente"};
+    html+=`<div class="prog-section"><div class="section-title">${recentTitle[lang]||recentTitle.es}</div><div class="activity-list">`;
+    progress.recent.slice(0,10).forEach(r=>{
+      const ago = timeAgo(r.time, lang);
+      const catName = DATA[r.cat]?.names[lang]||r.cat;
+      const lInfo = langNames[r.lang];
+      html+=`<div class="activity-item">
+        <span class="act-emoji">${r.emoji}</span>
+        <div class="act-text"><div class="act-word">${r.word}</div><div class="act-meta">${catName} · ${lInfo?.flag||''} ${lInfo?.name||r.lang}</div></div>
+        <span class="act-time">${ago}</span>
+      </div>`;
+    });
+    html+=`</div></div>`;
+  }
+
+  const resetTxt={es:"Borrar progreso",en:"Reset progress",pt:"Apagar progresso",ko:"진행 초기화",it:"Azzera progressi",fr:"Réinitialiser"};
+  html+=`<button class="reset-btn" onclick="resetProgress()">🗑 ${resetTxt[lang]||resetTxt.es}</button>`;
+
+  content.innerHTML=html;
+}
+
+function timeAgo(ts, l){
+  const diff = Math.floor((Date.now()-ts)/1000);
+  if(diff<60) return l==='es'?'ahora':l==='en'?'now':l==='pt'?'agora':l==='ko'?'방금':l==='it'?'ora':'maintenant';
+  if(diff<3600){
+    const m=Math.floor(diff/60);
+    return l==='es'?`${m}m`:l==='en'?`${m}m`:l==='pt'?`${m}m`:l==='ko'?`${m}분`:l==='it'?`${m}m`:`${m}m`;
+  }
+  const h=Math.floor(diff/3600);
+  return l==='es'?`${h}h`:l==='en'?`${h}h`:l==='pt'?`${h}h`:l==='ko'?`${h}시간`:l==='it'?`${h}h`:`${h}h`;
+}
+
+function resetProgress(){
+  if(confirm('¿Borrar todo el progreso?')){
+    progress={langCounts:{es:0,en:0,pt:0,ko:0,it:0,fr:0},catPracticed:{},recent:[],totalTaps:0};
+    saveProgress();
+    renderProgressPanel();
+  }
+}
+
+function setLang(l){
+  lang=l;
+  document.querySelectorAll('#lang-panel button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('btn-'+l).classList.add('active');
+  document.getElementById('lang-panel').classList.remove('open');
+  renderSidebar();
+  if(showingProgress) renderProgressPanel();
+  else renderGrid(currentCat);
+}
+
+document.getElementById('gear-btn').onclick=function(e){
+  e.stopPropagation();
+  document.getElementById('lang-panel').classList.toggle('open');
+};
+document.addEventListener('click',()=>document.getElementById('lang-panel').classList.remove('open'));
+document.getElementById('lang-panel').addEventListener('click',e=>e.stopPropagation());
+
+let bubTimer=null;
+function speak(text,emoji,cat){
+  recordPractice(text,emoji,cat);
+  if('speechSynthesis' in window){
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    const lc={es:'es-ES',en:'en-US',pt:'pt-BR',ko:'ko-KR',it:'it-IT',fr:'fr-FR'};
+    u.lang=lc[lang];u.rate=0.88;speechSynthesis.speak(u);
+  }
+  const b=document.getElementById('bubble');
+  b.textContent=emoji+'  '+text;
+  b.style.display='block';
+  clearTimeout(bubTimer);
+  bubTimer=setTimeout(()=>b.style.display='none',2600);
+}
+
+renderSidebar();
+renderGrid('frutas');
+</script>
+</body>
+</html>
